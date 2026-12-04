@@ -44,6 +44,7 @@ final class AccessTokenVerifierBuilder extends AbstractTokenVerifierBuilder
             $this->getJwksProvider(),
             $this->buildDecrypter(),
             allowedTenants: $this->allowedTenants,
+            expectedTyp: $this->expectedTyp,
         );
     }
 

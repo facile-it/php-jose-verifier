@@ -15,6 +15,12 @@ straightforward as possible.
   on the verifier builders to reject tokens whose `tid` claim does not belong
   to an allowed tenant before signature verification. When the list is not
   configured, the behaviour is unchanged and any tenant is accepted.
+- Optional `typ` header validation to prevent token-type confusion
+  (RFC 9068 §2.1, RFC 8725 §3.12). Use `withExpectedTyp('at+jwt')` on the
+  verifier builders: both the short form and the media type form
+  (`application/at+jwt`) are accepted, and the `typ` header becomes required
+  when an expected type is configured. Disabled by default for compatibility
+  with issuers that do not emit a conforming `typ`.
 
 ### Fixed
 - `at_hash`, `c_hash` and `s_hash` claims are now verified with the correct

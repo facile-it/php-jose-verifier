@@ -39,6 +39,9 @@ final class Validate
     /** @var string[] */
     private array $mandatoryClaims = [];
 
+    /** @var string[] */
+    private array $mandatoryHeaders = [];
+
     private bool $unsecuredAllowed = false;
 
     private function __construct(
@@ -72,7 +75,7 @@ final class Validate
     {
         $jws = (new CompactSerializer())->unserialize($this->token);
         $headerChecker = new Checker\HeaderCheckerManager($this->headerCheckers, [new JWSTokenSupport()]);
-        $headerChecker->check($jws, 0);
+        $headerChecker->check($jws, 0, $this->mandatoryHeaders);
 
         $signature = $jws->getSignature(0);
         $isUnsecured = 'none' === ($signature->getProtectedHeader()['alg'] ?? null);
@@ -152,6 +155,17 @@ final class Validate
     {
         $clone = clone $this;
         $clone->mandatoryClaims = $mandatoryClaims;
+
+        return $clone;
+    }
+
+    /**
+     * @param string[] $mandatoryHeaders
+     */
+    public function withMandatoryHeaders(array $mandatoryHeaders): static
+    {
+        $clone = clone $this;
+        $clone->mandatoryHeaders = $mandatoryHeaders;
 
         return $clone;
     }

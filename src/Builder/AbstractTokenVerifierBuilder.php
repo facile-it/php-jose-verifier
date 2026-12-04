@@ -37,6 +37,8 @@ abstract class AbstractTokenVerifierBuilder implements TokenVerifierBuilderInter
     /** @var string[]|null */
     protected ?array $allowedTenants = null;
 
+    protected ?string $expectedTyp = null;
+
     protected ?JwksProviderInterface $clientJwksProvider = null;
 
     protected ?JwksProviderInterface $jwksProvider = null;
@@ -89,6 +91,20 @@ abstract class AbstractTokenVerifierBuilder implements TokenVerifierBuilderInter
     {
         $new = clone $this;
         $new->allowedTenants = $tenantIds;
+
+        return $new;
+    }
+
+    /**
+     * Require the token `typ` header to match the given token type
+     * (e.g. `at+jwt` per RFC 9068). Both the short form and the media type
+     * form (`application/at+jwt`) are accepted; a missing `typ` header is
+     * rejected when an expected type is configured.
+     */
+    public function withExpectedTyp(?string $typ): static
+    {
+        $new = clone $this;
+        $new->expectedTyp = $typ;
 
         return $new;
     }

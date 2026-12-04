@@ -65,6 +65,54 @@ class JWTVerifierTest extends AbstractTokenVerifierTestCase
         self::assertSame($payload, $result);
     }
 
+    public static function typProvider(): array
+    {
+        return [
+            'short form' => ['at+jwt', true],
+            'media type form' => ['application/at+jwt', true],
+            'different case' => ['AT+JWT', true],
+            'wrong typ' => ['logout+jwt', false],
+            'plain JWT' => ['JWT', false],
+            'missing typ' => [null, false],
+        ];
+    }
+
+    #[DataProvider('typProvider')]
+    public function testShouldValidateTypHeader(?string $typ, bool $expected): void
+    {
+        if (! $expected) {
+            $this->expectException(\Jose\Component\Core\Exception\JoseException::class);
+        }
+
+        $jwk = JWKFactory::createRSAKey(2_048, ['alg' => 'RS256', 'use' => 'sig']);
+        $payload = [
+            'iss' => 'https://issuer.com',
+            'sub' => 'client-id',
+            'aud' => 'client-id',
+            'exp' => time() + 600,
+            'iat' => time(),
+            'auth_time' => time() - 100,
+        ];
+
+        $header = ['alg' => 'RS256'];
+        if (null !== $typ) {
+            $header['typ'] = $typ;
+        }
+
+        $token = $this->createSignedToken($payload, $header, $jwk);
+        $jwks = ['keys' => [$jwk->toPublic()->all()]];
+
+        $verifier = new JWTVerifier(
+            'https://issuer.com',
+            'client-id',
+            jwksProvider: new MemoryJwksProvider($jwks),
+            decrypter: new NullTokenDecrypter(),
+            expectedTyp: 'at+jwt',
+        );
+
+        self::assertSame($payload, $verifier->verify($token));
+    }
+
     public function testShouldFailWithoutKey(): void
     {
         $this->expectException(InvalidTokenException::class);
