@@ -67,7 +67,7 @@ abstract class AbstractHashChecker implements ClaimChecker
         $generated = Base64Url::encode(substr($hash, 0, (int) round(strlen($hash) / 2)));
 
         if ($value !== $generated) {
-            throw new InvalidClaimException(sprintf($this->supportedClaim() . ' mismatch, expected %s, got: %s', $generated, (string) $value), $this->supportedClaim(), $value);
+            throw new InvalidClaimException($this->supportedClaim() . ' mismatch', $this->supportedClaim(), $value);
         }
     }
 }

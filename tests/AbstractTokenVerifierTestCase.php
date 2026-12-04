@@ -141,7 +141,7 @@ abstract class AbstractTokenVerifierTestCase extends AbstractJwtTestCase
     public function testShouldFailValidateSignatureOnNoKidFound(): void
     {
         $this->expectException(InvalidTokenException::class);
-        $this->expectExceptionMessage('Unable to find the jwk with the provided kid: kid2');
+        $this->expectExceptionMessage('Unable to find the jwk with the provided kid');
 
         $jwk1 = JWKFactory::createRSAKey(2_048, [
             'alg' => 'RS256',
