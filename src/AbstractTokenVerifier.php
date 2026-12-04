@@ -106,13 +106,13 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
 
         if ($this->aadIssValidation) {
             $payload = $this->getPayload($jwt);
-            $tid = $payload['tid'] ?? null;
+            $tid = isset($payload['tid']) && is_string($payload['tid']) ? $payload['tid'] : null;
 
             if (null !== $this->allowedTenants && ! in_array($tid, $this->allowedTenants, true)) {
                 throw new InvalidTokenException('Token tenant is not allowed');
             }
 
-            $expectedIssuer = str_replace('{tenantid}', (string) ($payload['tid'] ?? ''), $expectedIssuer);
+            $expectedIssuer = str_replace('{tenantid}', $tid ?? '', $expectedIssuer);
         }
 
         $unsecured = 'none' === $this->expectedAlg;
