@@ -43,6 +43,7 @@ final class IdTokenVerifierBuilder extends AbstractTokenVerifierBuilder
             $this->getExpectedAlg(),
             $this->getJwksProvider(),
             $this->buildDecrypter(),
+            allowedTenants: $this->allowedTenants,
         );
     }
 

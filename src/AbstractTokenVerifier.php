@@ -28,6 +28,7 @@ use Jose\Component\Signature\Serializer\CompactSerializer;
 use RuntimeException;
 use Psr\Clock\ClockInterface;
 
+use function in_array;
 use function is_array;
 use function str_replace;
 
@@ -65,6 +66,8 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
         ?JwksProviderInterface $jwksProvider = null,
         ?TokenDecrypterInterface $decrypter = null,
         ?ClockInterface $clock = null,
+        /** @var string[]|null */
+        protected ?array $allowedTenants = null,
     ) {
         $this->jwksProvider = $jwksProvider ?? new MemoryJwksProvider();
         $this->decrypter = $decrypter ?? new NullTokenDecrypter();
@@ -103,6 +106,13 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
 
         if ($this->aadIssValidation) {
             $payload = $this->getPayload($jwt);
+            /** @var mixed $tid */
+            $tid = $payload['tid'] ?? null;
+
+            if (null !== $this->allowedTenants && ! in_array($tid, $this->allowedTenants, true)) {
+                throw new InvalidTokenException('Token tenant is not allowed');
+            }
+
             $expectedIssuer = str_replace('{tenantid}', (string) ($payload['tid'] ?? ''), $expectedIssuer);
         }
 
