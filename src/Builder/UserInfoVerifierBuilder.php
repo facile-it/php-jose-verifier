@@ -44,6 +44,7 @@ final class UserInfoVerifierBuilder extends AbstractTokenVerifierBuilder
             $this->getJwksProvider(),
             $this->buildDecrypter(),
             allowedTenants: $this->allowedTenants,
+            expectedTyp: $this->expectedTyp,
         );
     }
 

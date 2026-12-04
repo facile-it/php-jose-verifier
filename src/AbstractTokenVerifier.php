@@ -11,6 +11,7 @@ use Facile\JoseVerifier\Exception\InvalidTokenException;
 use Facile\JoseVerifier\Internal\Checker\AuthTimeChecker;
 use Facile\JoseVerifier\Internal\Checker\AzpChecker;
 use Facile\JoseVerifier\Internal\Checker\NonceChecker;
+use Facile\JoseVerifier\Internal\Checker\TypChecker;
 use Facile\JoseVerifier\Internal\Validate;
 use Facile\JoseVerifier\JWK\JwksProviderInterface;
 use Facile\JoseVerifier\JWK\MemoryJwksProvider;
@@ -68,6 +69,7 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
         ?ClockInterface $clock = null,
         /** @var string[]|null */
         protected ?array $allowedTenants = null,
+        protected ?string $expectedTyp = null,
     ) {
         $this->jwksProvider = $jwksProvider ?? new MemoryJwksProvider();
         $this->decrypter = $decrypter ?? new NullTokenDecrypter();
@@ -134,6 +136,12 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
             if ($unsecured) {
                 $validator = $validator->withUnsecuredAllowed();
             }
+        }
+
+        if (null !== $this->expectedTyp) {
+            $validator = $validator
+                ->withHeader(new TypChecker($this->expectedTyp))
+                ->withMandatoryHeaders(['typ']);
         }
 
         if (null !== $this->nonce) {

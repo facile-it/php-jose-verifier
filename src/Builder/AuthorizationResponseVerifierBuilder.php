@@ -44,6 +44,7 @@ final class AuthorizationResponseVerifierBuilder extends AbstractTokenVerifierBu
             $this->getJwksProvider(),
             $this->buildDecrypter(),
             allowedTenants: $this->allowedTenants,
+            expectedTyp: $this->expectedTyp,
         );
     }
 
