@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 Here we write upgrading notes for brands. It's a team effort to make them as
 straightforward as possible.
 
+### Security
+- Harden the handling of the `none` algorithm. With `web-token/jwt-library`
+  < 4.3.0, if no signing algorithm was configured for the client (e.g.
+  `id_token_signed_response_alg`) and the JWKS of the provider contained a
+  signing key without the `alg` parameter, an unsigned token could be accepted
+  by the ID Token, UserInfo and JWT verifiers, including when carried by an
+  encrypted token. Since `web-token/jwt-library` 4.3.0 the key type is checked
+  and this does not occur. The minimum required version of
+  `web-token/jwt-library` is now `^4.3`, and the fix does not depend on the
+  installed version.
+
+### Changed
+- Unsupported signature algorithms are now reported as `InvalidTokenException`
+  instead of a `web-token` exception.
+
+### Breaking changes
+- The `none` algorithm is no longer part of the default set of accepted
+  algorithms. It is accepted only when the expected algorithm is explicitly
+  `none` (e.g. `id_token_signed_response_alg=none`), the signature is empty and
+  no key is needed. As per OpenID Connect Core 3.1.3.7 this is meant for the
+  code flow only.
+- `IdTokenVerifierBuilder` now defaults the expected algorithm to `RS256` when
+  `id_token_signed_response_alg` is not set, as defined by OpenID Connect Core.
+  ID Tokens signed with a different algorithm now require the client to
+  configure it explicitly.
+- The minimum required version of `web-token/jwt-library` is now `^4.3`.
+
 ## [1.0.1] - 2026-12-02
  - Add missing license
 

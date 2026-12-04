@@ -32,6 +32,13 @@ class AbstractJwtTestCase extends TestCase
         return $this->createRawSignedToken((string) json_encode($payload), $header, $jwk);
     }
 
+    protected function createUnsecuredToken(array $payload, array $header = [], string $signature = ''): string
+    {
+        return Base64Url::encode((string) json_encode($header + ['alg' => 'none', 'typ' => 'JWT']))
+            . '.' . Base64Url::encode((string) json_encode($payload))
+            . '.' . $signature;
+    }
+
     protected function createRawSignedToken(string $payload, array $header, JWK $jwk): string
     {
         $algorithmManager = new AlgorithmManager([

@@ -43,7 +43,7 @@
         "symfony/http-client": "^6.0 || ^7.0 || ^8.0",
         "symfony/polyfill-mbstring": "^1.15",
         "symfony/polyfill-php83": "^1.33",
-        "web-token/jwt-library": "^4.0"
+        "web-token/jwt-library": "^4.3"
     },
     "autoload": {
         "files": [

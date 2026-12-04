@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Facile\JoseVerifier\Test\Validate;
 
 use Facile\JoseVerifier\Exception\InvalidTokenClaimException;
+use Facile\JoseVerifier\Exception\InvalidTokenException;
 use Facile\JoseVerifier\Exception\RuntimeException;
 use Facile\JoseVerifier\Internal\Validate;
 use Facile\JoseVerifier\Test\AbstractJwtTestCase;
@@ -74,6 +75,58 @@ class ValidateTest extends AbstractJwtTestCase
 
         $this->assertNotSame($validator, $baseValidator);
         $validator->run();
+    }
+
+    public function testShouldRejectUnsecuredToken(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+
+        Validate::withToken($this->createUnsecuredToken($this->createPayload()))
+            ->withJWKSet($this->jwks)
+            ->run();
+    }
+
+    public function testShouldRejectUnsecuredTokenWithKeyWithoutAlg(): void
+    {
+        $jwk = JWKFactory::createRSAKey(2_048, ['use' => 'sig']);
+        $jwks = JWKSet::createFromKeyData(['keys' => [$jwk->toPublic()->all()]]);
+
+        $this->expectException(InvalidTokenException::class);
+
+        Validate::withToken($this->createUnsecuredToken($this->createPayload()))
+            ->withJWKSet($jwks)
+            ->run();
+    }
+
+    public function testShouldRejectUnsecuredTokenWithSignature(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+
+        Validate::withToken($this->createUnsecuredToken($this->createPayload(), [], 'c2ln'))
+            ->withUnsecuredAllowed()
+            ->run();
+    }
+
+    public function testShouldAcceptUnsecuredTokenOnlyWhenExplicitlyEnabled(): void
+    {
+        $payload = $this->createPayload();
+
+        $result = Validate::withToken($this->createUnsecuredToken($payload))
+            ->withJWKSet(new JWKSet([]))
+            ->withUnsecuredAllowed()
+            ->run();
+
+        $this->assertSame($payload, $result);
+    }
+
+    public function testShouldRejectSignedTokenWhenOnlyUnsecuredIsAllowedWithoutKeys(): void
+    {
+        $this->expectException(\Throwable::class);
+
+        Validate::withToken($this->generateTokenWithPayload($this->createPayload()))
+            ->withJWKSet(new JWKSet([]))
+            ->withUnsecuredAllowed()
+            ->run();
     }
 
     public function testShouldValidateClaim(): void
