@@ -24,6 +24,11 @@ straightforward as possible.
   longer fall back to SHA-256 and now fail with a clear error; `Ed448` fails
   explicitly since SHAKE256 is not supported by `hash()`.
 
+### Changed
+- Exception messages for failed checks no longer echo token-controlled values
+  (`kid` header and claim values) and are now static. Claim details remain
+  available through `InvalidTokenClaimException::getClaim()` and `getValue()`.
+
 ## [1.0.2] - 2026-12-04
 
 ### Security

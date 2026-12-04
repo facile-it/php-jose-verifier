@@ -234,7 +234,7 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
         }
 
         if (! $jwk instanceof JWK) {
-            throw new InvalidTokenException('Unable to find the jwk with the provided kid: ' . $kid);
+            throw new InvalidTokenException('Unable to find the jwk with the provided kid');
         }
 
         return $jwk;
