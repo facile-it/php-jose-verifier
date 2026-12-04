@@ -76,4 +76,32 @@ class CachedJwksProviderTest extends TestCase
 
         $this->assertSame($provider, $provider->reload());
     }
+
+    public function testReloadShouldDeleteCacheAndMarkCooldown(): void
+    {
+        $wrappedProvider = $this->prophesize(JwksProviderInterface::class);
+        $cache = $this->prophesize(CacheInterface::class);
+
+        $provider = new CachedJwksProvider($wrappedProvider->reveal(), $cache->reveal(), 'cache_key', 5, 60);
+
+        $cache->has('cache_key:reload')->shouldBeCalled()->willReturn(false);
+        $cache->delete('cache_key')->shouldBeCalled();
+        $cache->set('cache_key:reload', '1', 60)->shouldBeCalled();
+
+        $this->assertSame($provider, $provider->reload());
+    }
+
+    public function testReloadShouldBeSkippedDuringCooldown(): void
+    {
+        $wrappedProvider = $this->prophesize(JwksProviderInterface::class);
+        $cache = $this->prophesize(CacheInterface::class);
+
+        $provider = new CachedJwksProvider($wrappedProvider->reveal(), $cache->reveal(), 'cache_key', 5, 60);
+
+        $cache->has('cache_key:reload')->shouldBeCalled()->willReturn(true);
+        $cache->delete('cache_key')->shouldNotBeCalled();
+        $cache->set('cache_key:reload', '1', 60)->shouldNotBeCalled();
+
+        $this->assertSame($provider, $provider->reload());
+    }
 }

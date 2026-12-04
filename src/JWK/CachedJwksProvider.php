@@ -24,6 +24,7 @@ final class CachedJwksProvider extends AbstractJwksProvider
         private readonly CacheInterface $cache,
         private readonly string $cacheKey,
         private readonly ?int $ttl,
+        private readonly ?int $reloadCooldown = null,
     ) {}
 
     /**
@@ -70,7 +71,15 @@ final class CachedJwksProvider extends AbstractJwksProvider
     public function reload(): static
     {
         try {
+            if (null !== $this->reloadCooldown && $this->cache->has($this->cacheKey . ':reload')) {
+                return $this;
+            }
+
             $this->cache->delete($this->cacheKey);
+
+            if (null !== $this->reloadCooldown) {
+                $this->cache->set($this->cacheKey . ':reload', '1', $this->reloadCooldown);
+            }
         } catch (\Psr\SimpleCache\InvalidArgumentException $e) {
             throw new RuntimeException('An error occurred deleting JWKSet from cache', 0, $e);
         }
