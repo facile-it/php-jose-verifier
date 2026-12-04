@@ -106,7 +106,6 @@ abstract class AbstractTokenVerifier implements TokenVerifierInterface
 
         if ($this->aadIssValidation) {
             $payload = $this->getPayload($jwt);
-            /** @var mixed $tid */
             $tid = $payload['tid'] ?? null;
 
             if (null !== $this->allowedTenants && ! in_array($tid, $this->allowedTenants, true)) {
