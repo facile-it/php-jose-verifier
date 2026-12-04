@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 Here we write upgrading notes for brands. It's a team effort to make them as
 straightforward as possible.
 
+### Added
+- Optional allowlist of accepted tenants when Azure AD issuer validation is
+  enabled (`aadIssValidation`). Use `withAadAllowedTenants(array $tenantIds)`
+  on the verifier builders to reject tokens whose `tid` claim does not belong
+  to an allowed tenant before signature verification. When the list is not
+  configured, the behaviour is unchanged and any tenant is accepted.
+
 ## [1.0.2] - 2026-12-04
 
 ### Security
