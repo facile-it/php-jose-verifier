@@ -28,6 +28,11 @@ straightforward as possible.
 - Exception messages for failed checks no longer echo token-controlled values
   (`kid` header and claim values) and are now static. Claim details remain
   available through `InvalidTokenClaimException::getClaim()` and `getValue()`.
+- When JWKS caching is enabled, consecutive `reload()` calls (e.g. triggered by
+  an unknown `kid`) are now throttled by a 60 seconds cooldown to bound forced
+  remote refetches; the cooldown can be changed or disabled with
+  `JwksProviderBuilder::withReloadCooldown()`.
+
 
 ## [1.0.2] - 2026-12-04
 

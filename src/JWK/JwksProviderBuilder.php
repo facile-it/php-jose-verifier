@@ -33,6 +33,8 @@ final class JwksProviderBuilder
 
     private ?int $cacheTtl = 86_400;
 
+    private ?int $reloadCooldown = 60;
+
     /**
      * @psalm-param JWKSetType $jwks
      */
@@ -84,6 +86,18 @@ final class JwksProviderBuilder
         return $new;
     }
 
+    /**
+     * Minimum number of seconds between two JWKS reloads (e.g. after a `kid`
+     * miss), to bound forced refetches. Set to null to disable the cooldown.
+     */
+    public function withReloadCooldown(?int $reloadCooldown): static
+    {
+        $new = clone $this;
+        $new->reloadCooldown = $reloadCooldown;
+
+        return $new;
+    }
+
     protected function buildRequestFactory(): RequestFactoryInterface
     {
         return $this->requestFactory ?? new Psr17Factory();
@@ -121,6 +135,7 @@ final class JwksProviderBuilder
                 $this->cache,
                 hash('sha256', self::class . $this->jwksUri),
                 $this->cacheTtl,
+                $this->reloadCooldown,
             );
         }
 

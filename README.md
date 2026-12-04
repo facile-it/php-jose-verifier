@@ -101,6 +101,17 @@ try {
 }
 ```
 
+When a token carries an unknown `kid`, the verifier reloads the remote JWK Set
+to pick up key rotations. To bound forced refetches, consecutive reloads are
+throttled by a 60 seconds cooldown; use `withReloadCooldown()` to change it or
+pass `null` to disable it:
+
+```php
+$jwksProviderBuilder = (new JwksProviderBuilder())
+    ->withCache($cache)
+    ->withReloadCooldown(120);
+```
+
 ## Provided verifiers
 
 ### Access Token Verifier
