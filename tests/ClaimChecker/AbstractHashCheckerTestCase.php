@@ -56,4 +56,48 @@ abstract class AbstractHashCheckerTestCase extends TestCase
 
         self::assertTrue(true);
     }
+
+    /**
+     * EdDSA/Ed25519 uses SHA-512 (RFC 8037).
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('edDsaAlgProvider')]
+    public function testCheckClaimWithEdDsa(string $alg): void
+    {
+        $this->getChecker($alg)->checkClaim(static::FOO_HASH_512);
+
+        self::assertTrue(true);
+    }
+
+    public static function edDsaAlgProvider(): iterable
+    {
+        yield 'EdDSA' => ['EdDSA'];
+        yield 'Ed25519' => ['Ed25519'];
+    }
+
+    /**
+     * Algs without a defined hash (none) or unsupported (Ed448/SHAKE256) must not
+     * fall back to a wrong hash silently.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('unsupportedAlgProvider')]
+    public function testCheckClaimFailsWithUnsupportedAlg(string $alg): void
+    {
+        $this->expectException(InvalidClaimException::class);
+        $this->expectExceptionMessageMatches('/No hash algorithm is defined/');
+
+        $this->getChecker($alg)->checkClaim(static::FOO_HASH_256);
+    }
+
+    public static function unsupportedAlgProvider(): iterable
+    {
+        yield 'none' => ['none'];
+        yield 'unknown' => ['FOO'];
+    }
+
+    public function testCheckClaimFailsWithEd448AsShake256IsUnsupported(): void
+    {
+        $this->expectException(InvalidClaimException::class);
+        $this->expectExceptionMessageMatches('/SHAKE256.*not supported/');
+
+        $this->getChecker('Ed448')->checkClaim(static::FOO_HASH_256);
+    }
 }

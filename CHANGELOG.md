@@ -16,6 +16,14 @@ straightforward as possible.
   to an allowed tenant before signature verification. When the list is not
   configured, the behaviour is unchanged and any tenant is accepted.
 
+### Fixed
+- `at_hash`, `c_hash` and `s_hash` claims are now verified with the correct
+  hash algorithm for `EdDSA`/`Ed25519` signatures (SHA-512, as used internally
+  by Ed25519 per RFC 8037); previously they were wrongly verified with
+  SHA-256. Algorithms without a defined hash (`none` or unknown values) no
+  longer fall back to SHA-256 and now fail with a clear error; `Ed448` fails
+  explicitly since SHAKE256 is not supported by `hash()`.
+
 ## [1.0.2] - 2026-12-04
 
 ### Security

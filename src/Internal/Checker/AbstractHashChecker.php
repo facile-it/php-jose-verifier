@@ -9,8 +9,10 @@ use Jose\Component\Checker\ClaimChecker;
 use Jose\Component\Checker\InvalidClaimException;
 
 use function hash;
+use function in_array;
 use function round;
 use function sprintf;
+use function str_ends_with;
 use function strlen;
 use function substr;
 
@@ -24,15 +26,34 @@ abstract class AbstractHashChecker implements ClaimChecker
         private readonly string $alg,
     ) {}
 
-    private function getShaSize(string $alg): string
+    /**
+     * OIDC Core 3.1.3.8: the hash algorithm is the one used in the JWS alg Header Parameter.
+     * EdDSA/Ed25519 uses SHA-512 internally (RFC 8037). Ed448 uses SHAKE256, which is not
+     * supported by hash(); "none" has no hash algorithm at all: no silent fallback.
+     */
+    private function getHashAlgorithm(string $alg): string
     {
-        $size = substr($alg, -3);
+        if (in_array($alg, ['EdDSA', 'Ed25519'], true)) {
+            return 'sha512';
+        }
 
-        return match ($size) {
-            '512' => 'sha512',
-            '384' => 'sha384',
-            default => 'sha256',
-        };
+        if (str_ends_with($alg, '512')) {
+            return 'sha512';
+        }
+
+        if (str_ends_with($alg, '384')) {
+            return 'sha384';
+        }
+
+        if (str_ends_with($alg, '256')) {
+            return 'sha256';
+        }
+
+        if ('Ed448' === $alg) {
+            throw new InvalidClaimException('The hash algorithm for the JWS alg Ed448 (SHAKE256) is not supported', $this->supportedClaim(), $alg);
+        }
+
+        throw new InvalidClaimException(sprintf('No hash algorithm is defined for the JWS alg %s', $alg), $this->supportedClaim(), $alg);
     }
 
     /**
@@ -42,7 +63,7 @@ abstract class AbstractHashChecker implements ClaimChecker
      */
     public function checkClaim($value): void
     {
-        $hash = hash($this->getShaSize($this->alg), $this->valueToCheck, true);
+        $hash = hash($this->getHashAlgorithm($this->alg), $this->valueToCheck, true);
         $generated = Base64Url::encode(substr($hash, 0, (int) round(strlen($hash) / 2)));
 
         if ($value !== $generated) {
