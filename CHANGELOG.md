@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 Here we write upgrading notes for brands. It's a team effort to make them as
 straightforward as possible.
 
+## [1.0.2] - 2026-12-04
+
 ### Security
 - Harden the handling of the `none` algorithm. With `web-token/jwt-library`
   < 4.3.0, if no signing algorithm was configured for the client (e.g.
