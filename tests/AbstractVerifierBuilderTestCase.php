@@ -99,7 +99,8 @@ abstract class AbstractVerifierBuilderTestCase extends TestCase
 
         $builder = $this->getBuilder($issuerMetadata, $clientMetadata)
             ->withClockTolerance(6)
-            ->withAadIssValidation(true);
+            ->withAadIssValidation(true)
+            ->withAadAllowedTenants(['tenant-a', 'tenant-b']);
 
         $verifier = $builder->build();
 
@@ -110,6 +111,7 @@ abstract class AbstractVerifierBuilderTestCase extends TestCase
         $this->assertTrue($this->getPropertyValue($verifier, 'authTimeRequired'));
         $this->assertSame(6, $this->getPropertyValue($verifier, 'clockTolerance'));
         $this->assertTrue($this->getPropertyValue($verifier, 'aadIssValidation'));
+        $this->assertSame(['tenant-a', 'tenant-b'], $this->getPropertyValue($verifier, 'allowedTenants'));
 
         /** @var JwksProviderInterface $jwksProvider */
         $jwksProvider = $this->getPropertyValue($verifier, 'jwksProvider');
