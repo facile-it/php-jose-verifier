@@ -110,6 +110,100 @@ class IdTokenVerifierTest extends AbstractTokenVerifierTestCase
         self::assertSame($payload, $result);
     }
 
+    public function testShouldValidateWithAllowedTenant(): void
+    {
+        $jwk = JWKFactory::createRSAKey(2_048, ['alg' => 'RS256', 'use' => 'sig']);
+        $payload = [
+            'iss' => 'https://issuer.com/office',
+            'sub' => 'client-id',
+            'aud' => 'client-id',
+            'exp' => time() + 600,
+            'iat' => time(),
+            'tid' => 'office',
+        ];
+        $token = $this->createSignedToken($payload, [
+            'alg' => 'RS256',
+        ], $jwk);
+
+        $jwks = ['keys' => [$jwk->toPublic()->all()]];
+
+        $verifier = new IdTokenVerifier(
+            'https://issuer.com/{tenantid}',
+            'client-id',
+            aadIssValidation: true,
+            expectedAlg: 'RS256',
+            jwksProvider: new MemoryJwksProvider($jwks),
+            allowedTenants: ['office', 'home'],
+        );
+
+        $result = $verifier->verify($token);
+
+        self::assertSame($payload, $result);
+    }
+
+    public function testShouldFailWithNotAllowedTenant(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('Token tenant is not allowed');
+
+        $jwk = JWKFactory::createRSAKey(2_048, ['alg' => 'RS256', 'use' => 'sig']);
+        $payload = [
+            'iss' => 'https://issuer.com/other',
+            'sub' => 'client-id',
+            'aud' => 'client-id',
+            'exp' => time() + 600,
+            'iat' => time(),
+            'tid' => 'other',
+        ];
+        $token = $this->createSignedToken($payload, [
+            'alg' => 'RS256',
+        ], $jwk);
+
+        $jwks = ['keys' => [$jwk->toPublic()->all()]];
+
+        $verifier = new IdTokenVerifier(
+            'https://issuer.com/{tenantid}',
+            'client-id',
+            aadIssValidation: true,
+            expectedAlg: 'RS256',
+            jwksProvider: new MemoryJwksProvider($jwks),
+            allowedTenants: ['office'],
+        );
+
+        $verifier->verify($token);
+    }
+
+    public function testShouldFailWithMissingTidWhenTenantsAreRestricted(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('Token tenant is not allowed');
+
+        $jwk = JWKFactory::createRSAKey(2_048, ['alg' => 'RS256', 'use' => 'sig']);
+        $payload = [
+            'iss' => 'https://issuer.com/office',
+            'sub' => 'client-id',
+            'aud' => 'client-id',
+            'exp' => time() + 600,
+            'iat' => time(),
+        ];
+        $token = $this->createSignedToken($payload, [
+            'alg' => 'RS256',
+        ], $jwk);
+
+        $jwks = ['keys' => [$jwk->toPublic()->all()]];
+
+        $verifier = new IdTokenVerifier(
+            'https://issuer.com/{tenantid}',
+            'client-id',
+            aadIssValidation: true,
+            expectedAlg: 'RS256',
+            jwksProvider: new MemoryJwksProvider($jwks),
+            allowedTenants: ['office'],
+        );
+
+        $verifier->verify($token);
+    }
+
     public function testShouldValidateWithValidMaxAge(): void
     {
         $jwk = JWKFactory::createRSAKey(2_048, ['alg' => 'RS256', 'use' => 'sig']);

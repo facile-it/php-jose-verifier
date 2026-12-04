@@ -34,6 +34,9 @@ abstract class AbstractTokenVerifierBuilder implements TokenVerifierBuilderInter
 
     protected ?string $expectedAzp = null;
 
+    /** @var string[]|null */
+    protected ?array $allowedTenants = null;
+
     protected ?JwksProviderInterface $clientJwksProvider = null;
 
     protected ?JwksProviderInterface $jwksProvider = null;
@@ -72,6 +75,20 @@ abstract class AbstractTokenVerifierBuilder implements TokenVerifierBuilderInter
     {
         $new = clone $this;
         $new->expectedAzp = $azp;
+
+        return $new;
+    }
+
+    /**
+     * Restrict the accepted AAD tenants when aadIssValidation is enabled:
+     * tokens whose `tid` claim is not in the list are rejected.
+     *
+     * @param string[] $tenantIds
+     */
+    public function withAadAllowedTenants(array $tenantIds): static
+    {
+        $new = clone $this;
+        $new->allowedTenants = $tenantIds;
 
         return $new;
     }
