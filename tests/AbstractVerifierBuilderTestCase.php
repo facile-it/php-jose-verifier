@@ -78,6 +78,24 @@ abstract class AbstractVerifierBuilderTestCase extends TestCase
         $this->assertSame($issuerJwks, $jwksProvider->getJwks());
     }
 
+    public function testShouldBuildWithExpectedTyp(): void
+    {
+        $builder = $this->getBuilder(
+            ['issuer' => 'https://issuer'],
+            ['client_id' => 'client-id'],
+        );
+
+        $newBuilder = $builder->withExpectedTyp('at+jwt');
+
+        $this->assertNotSame($builder, $newBuilder);
+        $this->assertNull($this->getPropertyValue($builder, 'expectedTyp'));
+        $this->assertSame('at+jwt', $this->getPropertyValue($newBuilder, 'expectedTyp'));
+
+        $verifier = $newBuilder->build();
+
+        $this->assertSame('at+jwt', $this->getPropertyValue($verifier, 'expectedTyp'));
+    }
+
     protected function getDefaultExpectedAlg(): ?string
     {
         return null;
