@@ -35,7 +35,7 @@ final readonly class TypChecker implements HeaderChecker
      */
     public function checkHeader($value): void
     {
-        if (! is_string($value) || self::normalize($value) !== self::normalize($this->expectedTyp)) {
+        if (! is_string($value) || $this->normalize($value) !== $this->normalize($this->expectedTyp)) {
             throw new InvalidHeaderException('Invalid typ header', self::HEADER_NAME, $value);
         }
     }
@@ -50,7 +50,7 @@ final readonly class TypChecker implements HeaderChecker
         return false;
     }
 
-    private static function normalize(string $typ): string
+    private function normalize(string $typ): string
     {
         $typ = strtolower($typ);
 
