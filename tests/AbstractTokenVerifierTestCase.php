@@ -418,6 +418,27 @@ abstract class AbstractTokenVerifierTestCase extends AbstractJwtTestCase
     }
 
     /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function edDsaAlgorithmsProvider(): iterable
+    {
+        yield 'Ed25519' => ['Ed25519', 'Ed25519'];
+        yield 'legacy EdDSA' => ['EdDSA', 'Ed25519'];
+    }
+
+    #[DataProvider('edDsaAlgorithmsProvider')]
+    public function testShouldValidateEdDsaToken(string $alg, string $curve): void
+    {
+        $jwk = JWKFactory::createOKPKey($curve, ['use' => 'sig']);
+        $payload = $this->securityPayload();
+
+        $this->expectedAlg = $alg;
+        $this->jwksProvider = new MemoryJwksProvider(['keys' => [$jwk->toPublic()->all()]]);
+
+        self::assertSame($payload, $this->buildVerifier()->verify($this->createEdDsaToken($payload, $alg, $jwk)));
+    }
+
+    /**
      * OIDC Core 3.1.3.7 / RFC 7519 section 6: an Unsecured JWS is valid when the client explicitly asked for "none".
      */
     public function testSecurityUnsecuredTokenShouldBeAcceptedOnlyWhenExplicitlyExpected(): void

@@ -84,7 +84,7 @@ final class Validate
         } else {
             $verifier = new JWSVerifier(new AlgorithmManager($this->algorithms));
             try {
-                $verified = $verifier->verifyWithKeySet($jws, $this->jwkset, 0);
+                $verified = $verifier->verify($jws, $this->jwkset, 0)->isVerified();
             } catch (UnsupportedAlgorithmException $e) {
                 throw new InvalidTokenException($e->getMessage(), 0, $e);
             }
@@ -121,6 +121,8 @@ final class Validate
      * @return string[]
      *
      * @psalm-return list<class-string<Algorithm\SignatureAlgorithm|Algorithm\MacAlgorithm>>
+     *
+     * @psalm-suppress DeprecatedClass "EdDSA" is still needed to verify tokens that use this legacy alg
      */
     private function getAlgorithmMap(): array
     {
@@ -137,6 +139,8 @@ final class Validate
             Algorithm\ES256::class,
             Algorithm\ES384::class,
             Algorithm\ES512::class,
+            Algorithm\Ed25519::class,
+            Algorithm\Ed448::class,
             Algorithm\EdDSA::class,
         ];
     }

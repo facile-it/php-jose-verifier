@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Facile\JoseVerifier\Test\Validate;
 
+use Base64Url\Base64Url;
 use Facile\JoseVerifier\Exception\InvalidTokenClaimException;
 use Facile\JoseVerifier\Exception\InvalidTokenException;
 use Facile\JoseVerifier\Exception\RuntimeException;
@@ -15,6 +16,12 @@ use Jose\Component\Checker\InvalidHeaderException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\KeyManagement\JWKFactory;
+use Jose\Component\Signature\Algorithm\Ed448;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+use function explode;
+use function json_encode;
+use function time;
 
 class ValidateTest extends AbstractJwtTestCase
 {
@@ -126,6 +133,77 @@ class ValidateTest extends AbstractJwtTestCase
         Validate::withToken($this->generateTokenWithPayload($this->createPayload()))
             ->withJWKSet(new JWKSet([]))
             ->withUnsecuredAllowed()
+            ->run();
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function edDsaAlgorithmsProvider(): iterable
+    {
+        yield 'Ed25519' => ['Ed25519', 'Ed25519'];
+        yield 'legacy EdDSA' => ['EdDSA', 'Ed25519'];
+        yield 'Ed448' => ['Ed448', 'Ed448'];
+    }
+
+    private function createEdDsaKey(string $curve): JWK
+    {
+        if ('Ed448' === $curve && ! Ed448::isSupported()) {
+            $this->markTestSkipped('Ed448 requires OpenSSL with PHP 8.4 or later');
+        }
+
+        return JWKFactory::createOKPKey($curve, ['use' => 'sig']);
+    }
+
+    #[DataProvider('edDsaAlgorithmsProvider')]
+    public function testShouldValidateEdDsaSignature(string $alg, string $curve): void
+    {
+        $jwk = $this->createEdDsaKey($curve);
+        $payload = $this->createPayload();
+
+        $result = Validate::withToken($this->createEdDsaToken($payload, $alg, $jwk))
+            ->withJWKSet(new JWKSet([$jwk->toPublic()]))
+            ->run();
+
+        $this->assertSame($payload, $result);
+    }
+
+    #[DataProvider('edDsaAlgorithmsProvider')]
+    public function testShouldRejectEdDsaSignatureFromAnotherKey(string $alg, string $curve): void
+    {
+        $this->expectException(InvalidTokenException::class);
+
+        $token = $this->createEdDsaToken($this->createPayload(), $alg, $this->createEdDsaKey($curve));
+
+        Validate::withToken($token)
+            ->withJWKSet(new JWKSet([$this->createEdDsaKey($curve)->toPublic()]))
+            ->run();
+    }
+
+    #[DataProvider('edDsaAlgorithmsProvider')]
+    public function testShouldRejectTamperedEdDsaPayload(string $alg, string $curve): void
+    {
+        $this->expectException(InvalidTokenException::class);
+
+        $jwk = $this->createEdDsaKey($curve);
+        [$header, , $signature] = explode('.', $this->createEdDsaToken($this->createPayload(), $alg, $jwk));
+        $forged = Base64Url::encode((string) json_encode(['sub' => 'victim-admin'] + $this->createPayload()));
+
+        Validate::withToken($header . '.' . $forged . '.' . $signature)
+            ->withJWKSet(new JWKSet([$jwk->toPublic()]))
+            ->run();
+    }
+
+    public function testShouldRejectEd25519TokenWhenAlgIsEd448(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+
+        $jwk = $this->createEdDsaKey('Ed25519');
+        [, $payload, $signature] = explode('.', $this->createEdDsaToken($this->createPayload(), 'Ed25519', $jwk));
+        $header = Base64Url::encode((string) json_encode(['alg' => 'Ed448', 'typ' => 'JWT']));
+
+        Validate::withToken($header . '.' . $payload . '.' . $signature)
+            ->withJWKSet(new JWKSet([$jwk->toPublic()]))
             ->run();
     }
 

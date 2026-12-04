@@ -20,9 +20,17 @@ straightforward as possible.
   `web-token/jwt-library` is now `^4.3`, and the fix does not depend on the
   installed version.
 
+### Added
+- Support for the fully-specified `Ed25519` and `Ed448` signature algorithms
+  (RFC 9864). `Ed448` requires OpenSSL with PHP 8.4 or later. The `EdDSA`
+  algorithm is still accepted to verify existing tokens.
+
 ### Changed
 - Unsupported signature algorithms are now reported as `InvalidTokenException`
   instead of a `web-token` exception.
+- The cache key used by `CachedJwksProvider` when built with
+  `JwksProviderBuilder` has changed, so cached JWKS are fetched again once after
+  the upgrade.
 
 ### Breaking changes
 - The `none` algorithm is no longer part of the default set of accepted
