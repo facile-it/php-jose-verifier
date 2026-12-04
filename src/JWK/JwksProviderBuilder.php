@@ -11,8 +11,7 @@ use Psr\Http\Message\RequestFactoryInterface;
 use Psr\SimpleCache\CacheInterface;
 use Symfony\Component\HttpClient\Psr18Client;
 
-use function sha1;
-use function substr;
+use function hash;
 
 /**
  * @psalm-api
@@ -120,7 +119,7 @@ final class JwksProviderBuilder
             return new CachedJwksProvider(
                 $provider,
                 $this->cache,
-                substr(sha1(self::class . $this->jwksUri), 0, 65),
+                hash('sha256', self::class . $this->jwksUri),
                 $this->cacheTtl,
             );
         }

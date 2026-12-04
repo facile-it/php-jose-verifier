@@ -40,6 +40,18 @@ class IdTokenVerifierBuilderTest extends AbstractVerifierBuilderTestCase
         $this->assertSame('sigAlg', $this->getPropertyValue($verifier, 'expectedAlg'));
     }
 
+    protected function getDefaultExpectedAlg(): string
+    {
+        return 'RS256';
+    }
+
+    public function testShouldDefaultExpectedAlgToRS256(): void
+    {
+        $verifier = $this->getBuilder(['issuer' => 'https://issuer'], ['client_id' => 'client-id'])->build();
+
+        $this->assertSame('RS256', $this->getPropertyValue($verifier, 'expectedAlg'));
+    }
+
     public function testShouldInjectDecrypter(): void
     {
         $clientJwks = [

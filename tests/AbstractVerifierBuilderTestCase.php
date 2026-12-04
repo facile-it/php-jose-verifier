@@ -70,12 +70,17 @@ abstract class AbstractVerifierBuilderTestCase extends TestCase
         $this->assertInstanceOf($this->getExpectedVerifierClass(), $verifier);
         $this->assertSame('client-id', $this->getPropertyValue($verifier, 'clientId'));
         $this->assertSame('https://issuer', $this->getPropertyValue($verifier, 'issuer'));
-        $this->assertNull($this->getPropertyValue($verifier, 'expectedAlg'));
+        $this->assertSame($this->getDefaultExpectedAlg(), $this->getPropertyValue($verifier, 'expectedAlg'));
 
         /** @var JwksProviderInterface $jwksProvider */
         $jwksProvider = $this->getPropertyValue($verifier, 'jwksProvider');
         $this->assertInstanceOf(MemoryJwksProvider::class, $jwksProvider);
         $this->assertSame($issuerJwks, $jwksProvider->getJwks());
+    }
+
+    protected function getDefaultExpectedAlg(): ?string
+    {
+        return null;
     }
 
     public function testShouldBuildWithCompleteInfo(): void
